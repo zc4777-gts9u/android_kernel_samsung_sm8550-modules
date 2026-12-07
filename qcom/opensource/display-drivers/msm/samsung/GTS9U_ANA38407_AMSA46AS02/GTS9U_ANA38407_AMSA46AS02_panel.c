@@ -314,6 +314,7 @@ static int mdnie_coordinate_index(int x, int y)
 static int dsi_update_mdnie_data(struct samsung_display_driver_data *vdd)
 {
 	struct mdnie_lite_tune_data *mdnie_data;
+	int app, mode;
 
 	if (!vdd->mdnie.support_mdnie)
 		return 0;
@@ -403,6 +404,15 @@ static int dsi_update_mdnie_data(struct samsung_display_driver_data *vdd)
 	mdnie_data->DSI_HBM_CE_MDNIE_DIMMING_3 = HBM_CE_MDNIE3_3;
 	mdnie_data->hbm_ce_data = hbm_ce_data;
 
+	/* LiveDisplay selects the outdoor column; use the panel's first sunlight CE profile. */
+	for (app = 0; app < MAX_APP_MODE; app++) {
+		for (mode = 0; mode < MAX_MODE; mode++) {
+			struct dsi_cmd_desc **profiles = mdnie_tune_value_dsi0[app][mode];
+
+			if (profiles[OUTDOOR_OFF_MODE] && !profiles[OUTDOOR_ON_MODE])
+				profiles[OUTDOOR_ON_MODE] = HBM_CE_MDNIE1;
+		}
+	}
 	mdnie_data->mdnie_tune_value_dsi = mdnie_tune_value_dsi0;
 	mdnie_data->hmt_color_temperature_tune_value_dsi = hmt_color_temperature_tune_value_dsi0;
 	mdnie_data->light_notification_tune_value_dsi = light_notification_tune_value_dsi0;
